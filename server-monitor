@@ -1,0 +1,51 @@
+#!/bin/bash
+
+echo "=========== LINUX SERVER MONITOR ============"
+
+echo "=============================================="
+
+echo "Monitoring started at : $(date) "
+
+echo "Current User: "
+whoami
+
+echo " System Uptime: "
+uptime
+
+echo " Disk Usage: "
+df -h
+
+echo " Memory Usage:"
+free -h
+
+
+echo "Checking disk alerts..."
+
+df -P / /vagrant | awk 'NR>1 {
+    gsub(/%/,"",$5)
+    usage = $5 + 0
+
+    if (usage >= 80)
+        print "WARNING: Disk usage high on " $6 " (" usage "%)"
+    else
+        print "HEALTHY: Disk usage normal on " $6 " (" usage "%)"
+}'
+ 
+echo "Checking memory alerts...."
+
+memory_usage=$(free | awk '/^Mem:/ {printf "%.0f",($2-$7)*100/$2}')
+if [ "$memory_usage" -ge 80 ]
+then
+   
+
+    echo "WARNING: Memory usage is high!"
+
+
+else 
+       
+     echo "HEALTHY: Memory usage is normal!"
+
+fi
+
+echo "=========MONITORING COMPLETE=========="
+
